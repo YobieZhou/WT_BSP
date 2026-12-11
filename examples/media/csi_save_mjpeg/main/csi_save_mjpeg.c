@@ -56,7 +56,6 @@
 #define UYVY_FRAME_SIZE (FRAME_WIDTH * FRAME_HEIGHT * 2U)
 #define JPEG_CAPACITY (1024U * 1024U)
 #define JPEG_IMAGE_QUALITY 80
-#define JPEG_TARGET_FRAME_BYTES (16U * 1024U)
 #define JPEG_ENCODING_TIMEOUT_MS 250
 #define DMA_ALIGNMENT 128
 #define SD_WRITE_BATCH_BYTES (16U * 1024U)
@@ -118,7 +117,6 @@ static media_jpeg_encoder_t s_encoder = {
     .width = FRAME_WIDTH,
     .height = FRAME_HEIGHT,
     .quality = JPEG_IMAGE_QUALITY,
-    .target_frame_bytes = JPEG_TARGET_FRAME_BYTES,
     .timeout_ms = JPEG_ENCODING_TIMEOUT_MS,
     .output_buffer = s_jpeg,
     .output_capacity = sizeof(s_jpeg),
