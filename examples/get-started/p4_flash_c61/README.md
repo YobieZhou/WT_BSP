@@ -99,13 +99,18 @@ P4C61 的五个 Hosted 示例共用同一份 C61 固件。当前 BSP 的 P4 主�
 
 ## 验证范围
 
-实板使用 ESP32-P4 v3.2 和 ESP32-C61HF4 v1.0（4 MB）。ESP-IDF v6.1 经 HUSB 成功写入并校验 C61 的引导程序、分区表和应用，随后从同一串口连续收到 30 行问候语，每秒一行。观察期间没有运行错误或自行重启。
+实板使用 ESP32-P4 v3.2 和 ESP32-C61HF4 v1.0（4 MB）。使用 ESP-IDF v6.1 经 HUSB 以 2.25 Mbaud 烧录，C61 的引导程序、分区表和应用均通过写入后的哈希校验。复位后观察 35 秒，`app_main()` 进入一次，UART0 输出 35 行 `Hello World`，相邻两行的平均间隔为 1.001 秒。期间没有错误日志或自行重启。
 
-C61 在 `app_main()` 之前打印了两条 SDK 警告。因此这次实测验证了烧录和串口功能，尚未满足仓库的零警告验收标准。第一条来自电源初始化，该芯片的 eFuse 块版本低于 PVT 功能要求。第二条由 ESP-IDF v6.1 的 C61 外设时钟初始化函数直接打印。
+C61 在 `app_main()` 之前打印了两条 SDK 警告。复测时先核对 HUSB 上各段镜像的哈希校验结果，再查看 C61 的启动日志。这块板的烧录和 UART0 输出均通过，零警告验收仍未通过。
 
 ```log
 W (133) pmu_init: blk_version is less than 2, pvt function not supported in efuse.
 W (143) clk: esp_perip_clk_init() has not been implemented yet
 ```
+
+- **`pmu_init`**。在同一次启动日志中查看 `boot: efuse block revision`。实测芯片修订版为 v1.0，eFuse 块版本为 v0.1。ESP-IDF v6.1 按 eFuse 块版本判断能否启用 PVT 自动调压，要求至少 v0.2；在这块板上会跳过 PVT 初始化并打印警告。示例沿用 `CONFIG_ESP_ENABLE_PVT=y`，让具备相应校准数据的芯片按 SDK 默认策略调压。 [v6.1 PVT 初始化](https://github.com/espressif/esp-idf/blob/v6.1/components/esp_hw_support/port/esp32c61/pmu_init.c#L229-L242) · [PVT 配置说明](https://github.com/espressif/esp-idf/blob/v6.1/components/esp_hw_support/Kconfig#L390-L398)
+- **`clk`**。ESP-IDF v6.1 的 C61 外设时钟初始化函数在末尾无条件打印这条警告；启用 Wi-Fi 时，同一函数还会选择调制解调器低功耗时钟源。复测后续正式版 SDK 时，应保留默认启动日志，分别核对两条警告及后续的 `Hello World` 输出。 [v6.1 时钟初始化](https://github.com/espressif/esp-idf/blob/v6.1/components/esp_system/port/soc/esp32c61/clk.c#L198-L218)
+
+正式补丁版 v6.1.1 的 C61 源码仍保留上述 eFuse 门槛和时钟警告。 [v6.1.1 PVT 初始化](https://github.com/espressif/esp-idf/blob/v6.1.1/components/esp_hw_support/port/esp32c61/pmu_init.c#L229-L242) · [v6.1.1 时钟初始化](https://github.com/espressif/esp-idf/blob/v6.1.1/components/esp_system/port/soc/esp32c61/clk.c#L198-L218)
 
 本地使用 esp-emu v1.2.0 在 P4 v3.1 配置下运行桥固件，USB 主机成功枚举 CDC 串口，连续观察 15 秒，期间没有错误、警告或重启。该版本的模拟器尚未提供 ESP32-C61 目标。 [模拟器支持的目标](https://github.com/espressif/esp-emulator/blob/v1.2.0/docs/guides/CLI.md)
