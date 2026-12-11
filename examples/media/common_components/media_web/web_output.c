@@ -411,13 +411,23 @@ static void send_stream(web_output_sink_t *sink, httpd_req_t *request)
     bool first = true;
     for (;;) {
         bool stopping;
-        const size_t size = dequeue_packet(sink, &stopping);
-        if (size == 0) {
-            if (stopping || ulTaskNotifyTake(pdTRUE, pdMS_TO_TICKS(FRAME_WAIT_MS)) == 0) {
-                httpd_resp_send_chunk(request, NULL, 0);
-                return;
+        size_t size = dequeue_packet(sink, &stopping);
+        if (size == 0 && !stopping) {
+            if (ulTaskNotifyTake(pdTRUE, pdMS_TO_TICKS(FRAME_WAIT_MS)) != 0) {
+                continue;
             }
-            continue;
+            /* 等待超时时，帧或停止请求可能刚刚到达。 */
+            size = dequeue_packet(sink, &stopping);
+        }
+        if (size == 0) {
+            if (first && !stopping) {
+                httpd_resp_set_status(request, "503 Service Unavailable");
+                httpd_resp_set_type(request, "text/plain");
+                httpd_resp_sendstr(request, "No preview frame available");
+            } else {
+                httpd_resp_send_chunk(request, NULL, 0);
+            }
+            return;
         }
         if (first) {
             /* 响应头须在第一次 HTTP 分块写入之前设置。每个新连接单独发送初始化段。 */
