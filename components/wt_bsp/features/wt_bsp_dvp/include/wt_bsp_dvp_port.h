@@ -60,6 +60,11 @@ struct wt_bsp_dvp_sensor_t {
      * @brief Set the sensor output state. Disabling must be safe to retry.
      */
     esp_err_t (*set_stream)(i2c_master_dev_handle_t device, bool enable);
+    /**
+     * @brief Invert the incoming pixel clock to sample on the opposite edge.
+     *        A zero-initialized sensor mode uses the controller's default edge.
+     */
+    bool invert_pclk;
 };
 
 /**

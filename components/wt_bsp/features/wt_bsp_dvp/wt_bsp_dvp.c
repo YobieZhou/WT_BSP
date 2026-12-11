@@ -697,6 +697,8 @@ static esp_err_t open_capture(wt_bsp_dvp_t dvp, i2c_master_bus_handle_t bus)
     if (result != ESP_OK) {
         return result;
     }
+    /* Controller creation resets the receiver sampling edge. Apply the sensor mode afterward. */
+    cam_ll_enable_invert_pclk(CAM_LL_GET_HW(0), sensor->invert_pclk);
     result = esp_cam_ctlr_get_frame_buffer_len(dvp->controller, &dvp->buffer_size);
     if (result != ESP_OK) {
         return result;
