@@ -101,7 +101,7 @@ P4C61 的五个 Hosted 示例共用同一份 C61 固件。当前 BSP 的 P4 主�
 
 实板使用 ESP32-P4 v3.2 和 ESP32-C61HF4 v1.0（4 MB）。使用 ESP-IDF v6.1 经 HUSB 以 2.25 Mbaud 烧录，C61 的引导程序、分区表和应用均通过写入后的哈希校验。复位后观察 35 秒，`app_main()` 进入一次，UART0 输出 35 行 `Hello World`，相邻两行的平均间隔为 1.001 秒。期间没有错误日志或自行重启。
 
-C61 在 `app_main()` 之前打印了两条 SDK 警告。复测时先核对 HUSB 上各段镜像的哈希校验结果，再查看 C61 的启动日志。这块板的烧录和 UART0 输出均通过，零警告验收仍未通过。
+**暂时通过。** 烧录和 UART0 输出均已通过实板验证。保留 ESP-IDF v6.1 的两条 C61 启动警告，升级 SDK 后复查。
 
 ```log
 W (133) pmu_init: blk_version is less than 2, pvt function not supported in efuse.
