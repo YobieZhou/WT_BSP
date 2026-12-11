@@ -96,10 +96,10 @@ struct wt_bsp_dvp_obj_t {
     i2c_master_dev_handle_t sccb;
     esp_pm_lock_handle_t pm_lock;
     BaseType_t controller_core;
-    uint32_t saved_core_divider;
+    uint32_t saved_core_clock;
     uint64_t routed_gpios;
     bool pm_lock_held;
-    bool owns_core_divider;
+    bool owns_core_clock;
     bool owns_apll;
     bool owns_module;
     bool xclk_enabled;
